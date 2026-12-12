@@ -1,0 +1,10 @@
+.cache/
+.venv/
+__pycache__/
+*.py[cod]
+build/
+work/
+.env*
+.DS_Store
+.ruff_cache/
+aligned.json

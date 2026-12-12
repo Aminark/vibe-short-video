@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vibe Short Video · 拍点科普"
+  short_description: "用中文旁白驱动重音字幕、素材切换与国风大场景穿梭，导出竖屏短片"
+  default_prompt: "用 $vibe-short-video 把选题做成有旁白的竖屏知识短片，先检查开头六秒，再交付视频和分镜。"
