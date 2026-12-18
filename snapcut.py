@@ -1,17 +1,36 @@
 """Render a shot list, without a browser or hosted services."""
 
 import argparse
+import importlib.util
 import json
 import shutil
 import subprocess
 import tempfile
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image
 
 from engine import design, lettering, media
 from engine.timeline import FPS, RATE, soundtrack, subtitles, timeline
+
+
+@lru_cache(maxsize=8)
+def load_art(folder: Path):
+    script = folder / "art.py"
+    if not script.is_file():
+        from examples.wheel.art import frame
+
+        return frame
+    spec = importlib.util.spec_from_file_location(f"snapcut_art_{abs(hash(script))}", script)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"无法加载动画脚本 {script}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if not hasattr(module, "frame"):
+        raise ValueError(f"{script} 缺少 frame(cut, k) 函数")
+    return module.frame
 
 
 def pictures(cut, root, sample=False, clean=False, journey=None):
@@ -34,7 +53,7 @@ def pictures(cut, root, sample=False, clean=False, journey=None):
                 def frame(c, k):
                     return design.card(c.shot, k / max(1, c.length - 1))
             else:
-                from examples.wheel.art import frame
+                frame = load_art(root)
             index = [middle] if sample else range(start, end)
             frames = (frame(cut, k) for k in index)
             if sample:
@@ -135,7 +154,7 @@ def render(film: Path, out: Path, sheet_only=False, pilot=None, kit=False):
             except (ValueError, OSError, subprocess.SubprocessError):
                 # Later audio may not have been recorded yet.
                 camera_cuts = cuts
-        journey = Journey(camera_cuts, film.parent)
+        journey = Journey(camera_cuts, film.parent, project=project)
     out.mkdir(parents=True, exist_ok=True)
     print(f"{len(cuts)} shots / {cuts[-1].stop / FPS:.2f} s / {FPS} fps", flush=True)
     cols = min(len(cuts), 5)

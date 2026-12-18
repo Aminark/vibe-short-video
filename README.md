@@ -17,9 +17,22 @@ A local-first AI short video generator and Agent Skill for narrated explainers. 
 
 | 想做的片子 | 从哪里开始 | 能改的部分 |
 | --- | --- | --- |
-| 抖音 Vibe 知识大赏风格的有声短片 | [八千岁为春](examples/spring) | 山水插画、连续运镜、雨丝、天灯、旁白与题字 |
+| 抖音 Vibe 知识大赏风格的有声短片（国风） | [八千岁为春](examples/spring) | 山水插画、连续运镜、雨丝、天灯、旁白与题字 |
+| 天文宇宙科普穿梭短片（纯 JSON 驱动） | [一粒光子的十万年](examples/photon) | 无需改 Python，在 `film.json` 写 `worlds/counter/finale` 即可出 3D 运镜 |
 | 实拍素材加讲解 | [两句话试剪](examples/first/film.json) | 本地照片、视频、录音、素材起点、重音切镜 |
-| 把一个原理演给人看 | [车轮为什么会倒转](examples/wheel) | [拆解相邻帧的角度和旋转错觉](examples/wheel/sources.md) |
+| 把一个原理演给人看（纯 CPU） | [车轮为什么会倒转](examples/wheel) | [拆解相邻帧的角度和旋转错觉](examples/wheel/sources.md) |
+
+### 新样片：《一粒光子的十万年》
+
+> **你此刻脸上照到的阳光，早在十万年前就已经出发了。**
+> 从太阳核心等离子体迷宫一路冲破日冕、穿越 1.5 亿公里深空，最后落进清晨的雨窗与茶杯。[分镜源码](examples/photon/film.json) · [物理依据](examples/photon/sources.md) · [插画提示词](examples/photon/art/prompts.md)
+
+![一粒光子的十万年五联分镜](docs/photon-frames.jpg)
+
+```shell
+python snapcut.py examples/photon/film.json --kit
+python tools/new.py work/my-topic --title "我的新短片" --style silk
+```
 
 **一句话能不能出片？** 有 Agent 时，可以让它研究选题、写分镜、编排素材，再调用本地工具。命令行直接读取写好的分镜和分句音频。新题材需要准备相应画面，或让 Agent 编写动画。两条完整样片都能直接渲染，无需模型、API Key 或浏览器。
 

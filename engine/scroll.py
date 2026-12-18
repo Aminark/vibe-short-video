@@ -50,10 +50,94 @@ TRACKS = {
     ],
 }
 ART = ["tree", "fungi", "cicada", "city"]
+RELIEF_PRESETS = {"canopy": 0, "macro": 1, "close": 2, "panorama": 3}
+MOTE_COLORS = {
+    "gold": (1.0, 0.755, 0.32),
+    "amber": (1.0, 0.68, 0.24),
+    "cyan": (0.38, 0.90, 0.98),
+    "white": (0.94, 0.97, 1.0),
+}
+DEFAULT_WORLDS = {
+    "tree": {"art": "art/tree.png", "track": "tree", "relief": 0},
+    "roots": {"art": "art/tree.png", "track": "tree", "relief": 0, "group": "tree"},
+    "fungi": {
+        "art": "art/fungi.png",
+        "track": "fungi",
+        "relief": 1,
+        "label": "朝菌",
+        "label_side": "right",
+    },
+    "cicada": {
+        "art": "art/cicada.png",
+        "track": "cicada",
+        "relief": 2,
+        "label": "夏蝉",
+        "label_side": "left",
+        "weather": "rain",
+    },
+    "city": {
+        "art": "art/city.png",
+        "track": "city",
+        "relief": 3,
+        "label": "人间",
+        "label_side": "left",
+        "weather": "lanterns",
+    },
+    "crown": {
+        "art": "art/tree.png",
+        "track": "crown",
+        "relief": 0,
+        "label": "大椿",
+        "label_side": "left",
+    },
+    "end": {"art": "art/tree.png", "track": "crown", "relief": 0, "group": "crown"},
+}
 
 
-def camera(name, progress):
-    keys = np.asarray(TRACKS[name])
+def resolve_worlds(project):
+    """Build normalized world specs from film.json, falling back to the built-in spring defaults."""
+    raw = (project or {}).get("worlds")
+    if not raw:
+        return {k: dict(v) for k, v in DEFAULT_WORLDS.items()}
+    if not isinstance(raw, dict):
+        raise ValueError("worlds 需要是一个对象")
+    resolved = {}
+    for idx, (name, spec) in enumerate(raw.items()):
+        if not isinstance(spec, dict):
+            raise ValueError(f"world '{name}' 需要是一个对象")
+        track = spec.get("track", "tree")
+        if isinstance(track, str):
+            if track not in TRACKS:
+                raise ValueError(f"world '{name}' 使用了未知运镜预设 {track}")
+        elif not (isinstance(track, list) and len(track) >= 2):
+            raise ValueError(f"world '{name}' 的自定义 track 至少需要 2 个关键帧")
+        relief = spec.get("relief", idx % 4)
+        if isinstance(relief, str):
+            if relief not in RELIEF_PRESETS:
+                raise ValueError(f"world '{name}' 使用了未知浮雕预设 {relief}")
+            relief = RELIEF_PRESETS[relief]
+        elif not (isinstance(relief, int) and 0 <= relief <= 3):
+            raise ValueError(f"world '{name}' 的 relief 需为 0-3 或 canopy/macro/close/panorama")
+        weather = spec.get("weather", "none")
+        if weather not in ("none", "rain", "lanterns"):
+            raise ValueError(f"world '{name}' 的 weather 仅支持 none、rain 或 lanterns")
+        side = spec.get("label_side", "left")
+        if side not in ("left", "right"):
+            raise ValueError(f"world '{name}' 的 label_side 仅支持 left 或 right")
+        resolved[name] = {
+            "art": spec.get("art", f"art/{name}.png"),
+            "track": track,
+            "relief": relief,
+            "label": spec.get("label", ""),
+            "label_side": side,
+            "weather": weather,
+            "group": spec.get("group", name),
+        }
+    return resolved
+
+
+def camera(track, progress):
+    keys = np.asarray(TRACKS[track] if isinstance(track, str) else track, dtype="f8")
     f = max(0.0, min(1.0, progress)) * (len(keys) - 1)
     i = min(len(keys) - 2, int(f))
     u = f - i
@@ -73,12 +157,24 @@ def program(ctx, name):
 
 
 class Journey:
-    def __init__(self, cuts, root):
+    def __init__(self, cuts, root, project=None):
         try:
             import moderngl as gl
         except ImportError as exc:
             raise RuntimeError("国风场景需要 moderngl，请安装 requirements.txt") from exc
         self.gl = gl
+        self.project = project or {}
+        self.worlds = resolve_worlds(self.project)
+        self.leaves = bool(self.project.get("leaves", not bool(self.project.get("worlds"))))
+        mote_key = self.project.get("motes", "gold")
+        if isinstance(mote_key, str):
+            if mote_key not in MOTE_COLORS:
+                raise ValueError(f"未知粒子配色 {mote_key}，可选 {', '.join(MOTE_COLORS)}")
+            self.mote_tint = MOTE_COLORS[mote_key]
+        else:
+            self.mote_tint = tuple(float(v) for v in mote_key)
+            if len(self.mote_tint) != 3:
+                raise ValueError("motes 自定义颜色需要 3 个 0-1 RGB 数值")
         self.count = None
         if any(c.shot.get("count") for c in cuts):
             self.count = (
@@ -86,13 +182,20 @@ class Journey:
                 max(c.stop for c in cuts if c.shot.get("count")),
             )
         self.sections = []
+        used_art = []
         for cut in cuts:
-            name = cut.shot.get("world")
-            name = {"roots": "tree", "end": "crown"}.get(name, name)
-            if name not in TRACKS:
-                raise ValueError(f"未定义镜头轨迹 {name}")
-            if not self.sections or self.sections[-1][0] != name:
-                self.sections.append([name, cut.start, cut.stop])
+            raw_name = cut.shot.get("world")
+            if raw_name not in self.worlds:
+                raise ValueError(f"未定义镜头轨迹 {raw_name}")
+            spec = self.worlds[raw_name]
+            group = spec.get("group", raw_name)
+            if group not in self.worlds:
+                raise ValueError(f"world '{raw_name}' 指向了不存在的 group '{group}'")
+            art_rel = self.worlds[group]["art"]
+            if art_rel not in used_art:
+                used_art.append(art_rel)
+            if not self.sections or self.sections[-1][0] != group:
+                self.sections.append([group, cut.start, cut.stop])
             else:
                 self.sections[-1][2] = cut.stop
         try:
@@ -105,12 +208,15 @@ class Journey:
         self.air = program(ctx, "air")
         self.weather = program(ctx, "weather")
         self.images = {}
-        for name in ART:
-            with Image.open(root / "art" / f"{name}.png") as im:
+        for art_rel in used_art:
+            art_path = root / art_rel
+            if not art_path.is_file():
+                raise ValueError(f"找不到场景插画 {art_rel}")
+            with Image.open(art_path) as im:
                 tex = ctx.texture(im.size, 3, im.convert("RGB").tobytes())
                 tex.build_mipmaps()
                 tex.repeat_x = tex.repeat_y = False
-                self.images[name] = tex
+                self.images[art_rel] = tex
         u, v = np.meshgrid(np.linspace(0, 1, 151), np.linspace(0, 1, 251))
         grid = np.stack((u, v), -1).astype("f4")
         ix = np.arange(u.size, dtype="i4").reshape(u.shape)
@@ -139,13 +245,12 @@ class Journey:
 
     def landscape(self, slot, index, f):
         name, start, end = self.sections[index]
+        spec = self.worlds[name]
         pad = 0.67 * FPS
         lo = start - (pad if index else 0)
         hi = end + (pad if index < len(self.sections) - 1 else 0)
-        x, y, z, roll = camera(name, (f - lo) / (hi - lo))
-        if name == "crown":
-            name = "tree"
-        tex = self.images[name]
+        x, y, z, roll = camera(spec["track"], (f - lo) / (hi - lo))
+        tex = self.images[spec["art"]]
         self.views[slot].use()
         self.ctx.clear(0.014, 0.036, 0.04)
         tex.use(0)
@@ -153,7 +258,7 @@ class Journey:
         self.p["t"] = f / FPS
         self.p["aspect"] = (SIZE[0] / SIZE[1]) / (tex.width / tex.height)
         self.p["eye"] = (x, y, z)
-        self.p["scene"] = ART.index(name)
+        self.p["scene"] = spec["relief"]
         self.terrain.render()
         return roll
 
@@ -181,11 +286,13 @@ class Journey:
         self.ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA
         self.air["t"] = f / FPS
         self.air["flight"] = i + (0.5 - 0.5 * math.cos(math.pi * mix))
-        self.air["season"] = 0.6 + 0.32 * math.cos(f / FPS)
+        self.air["season"] = (0.6 + 0.32 * math.cos(f / FPS)) if self.leaves else 0.0
+        self.air["tint"] = self.mote_tint
         self.motes.render(gl.POINTS)
         name, start, end = self.sections[i]
-        if name in ("city", "cicada"):
-            rain = name == "cicada"
+        weather = self.worlds[name].get("weather", "none")
+        if weather in ("lanterns", "rain"):
+            rain = weather == "rain"
             progress = (f - start) / (end - start)
             power = max(0, min(1, (progress - (0.37 if rain else 0.04)) * 8, (0.95 - progress) * 8))
             self.weather["t"] = f / FPS

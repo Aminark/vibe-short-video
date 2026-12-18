@@ -12,9 +12,11 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
+from engine.scroll import resolve_worlds
 from engine.timeline import FPS, RATE, SAMPLES, soundtrack, subtitles, timeline
-from snapcut import pictures
+from snapcut import load_art, pictures
 from tools.align import keyword_time
+from tools.new import scaffold
 
 
 class Pipeline(unittest.TestCase):
@@ -97,3 +99,45 @@ class Pipeline(unittest.TestCase):
         self.assertIsNone(keyword_time(result, "速度", 0.58))
         result.timestamps.pop()
         self.assertIsNone(keyword_time(result, "车轮", 0.58))
+
+    def test_custom_worlds_resolve_and_validate(self):
+        worlds = resolve_worlds(
+            {
+                "worlds": {
+                    "core": {"art": "art/core.jpg", "track": "tree", "relief": "canopy"},
+                    "space": {
+                        "art": "art/space.jpg",
+                        "track": "city",
+                        "relief": "panorama",
+                        "label": "深空",
+                        "label_side": "right",
+                        "weather": "rain",
+                    },
+                }
+            }
+        )
+        self.assertEqual(worlds["core"]["relief"], 0)
+        self.assertEqual(worlds["space"]["relief"], 3)
+        self.assertEqual(worlds["space"]["label_side"], "right")
+        self.assertEqual(worlds["space"]["weather"], "rain")
+        with self.assertRaisesRegex(ValueError, "未知运镜预设"):
+            resolve_worlds({"worlds": {"bad": {"track": "missing"}}})
+        with self.assertRaisesRegex(ValueError, "weather"):
+            resolve_worlds({"worlds": {"bad": {"weather": "snow"}}})
+
+    def test_scaffold_and_dynamic_art_loader(self):
+        dest = self.root / "new_silk"
+        film = scaffold(dest, "测试选题", "silk", force=False)
+        self.assertTrue(film.is_file())
+        self.assertTrue((dest / "art").is_dir())
+        self.assertTrue((dest / "voice").is_dir())
+        with self.assertRaises(FileExistsError):
+            scaffold(dest, "重复", "silk", force=False)
+
+        custom = self.root / "custom_drive"
+        custom.mkdir()
+        (custom / "art.py").write_text(
+            "def frame(cut, k):\n    return (cut, k)\n", encoding="utf-8"
+        )
+        fn = load_art(custom)
+        self.assertEqual(fn("ok", 3), ("ok", 3))

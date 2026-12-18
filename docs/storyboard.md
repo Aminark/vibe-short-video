@@ -58,7 +58,10 @@ python tools/check.py build/first --bpm 120
 
 没拍到合适画面时，删掉 `media` 和 `insert` 即可用默认大字卡。卡片优先显示 `headline`，省略时依次尝试 `key`、`text`。长片可用 `python snapcut.py work/first/film.json --pilot 10` 先看约十秒，程序会保留完整分句，输出到 `build/first-pilot/`。
 
-## 想改样片里的动画
+## 想改样片里的动画，或直接新建题材
 
-- [古树样片](../examples/spring/film.json)用 `"style": "silk"`。每镜的 `world` 选择预设运镜轨迹，可用 `tree`、`fungi`、`cicada`、`city`、`crown`。其中 `roots` 沿用 `tree`，`end` 沿用 `crown`。复制项目时带上整个 `art/`，新场景需在 [scroll.py](../engine/scroll.py) 中配置图像和轨迹。
-- [车轮样片](../examples/wheel/film.json)用 `scene` 选择具体动画，例如 `drive` 画行驶中的车，`close` 拉近车轮。要画新的动作，在 [art.py](../examples/wheel/art.py) 的 `frame(cut, k)` 中按镜头内帧号 `k` 绘制。
+运行 `python tools/new.py work/my-topic --title "我的新短片" --style silk`（或 `--style drive`）可直接生成带注释模板的工程目录。
+
+- **自定义 3D 穿梭片（无需改 Python 代码）**：参考[《一粒光子的十万年》](../examples/photon/film.json)，在 `film.json` 里设置 `"style": "silk"`，并直接写 `worlds`（每个场景指定 `art` 插画路径、`track` 运镜预设 `tree`/`fungi`/`cicada`/`city`/`crown`、`relief` 浮雕预设 `canopy`/`macro`/`close`/`panorama`、可选 `label`/`label_side`/`weather`）、`motes`（`gold`/`amber`/`cyan`/`white`）、`leaves`（`true`/`false`）、`counter` 计数环和 `finale` 落版题字。
+- **古树样片**：[《八千岁为春》](../examples/spring/film.json)沿用内置默认 `worlds` 配置，复制项目时带上整个 `art/` 即可复用。
+- **纯 CPU 矢量动画**：[《车轮为什么会倒转》](../examples/wheel/film.json)用 `scene` 选择具体动画。若在自己的项目目录下新建 `art.py` 并实现 `frame(cut, k)`，渲染器会自动加载当前项目的 `art.py`，无需改动主程序。

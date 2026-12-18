@@ -57,8 +57,13 @@ def line(text, accent, size, width, color=WHITE):
     return art
 
 
-def lantern_count(img, frac):
-    # 100 distinct lights, each representing eighty years. They gradually form a ring.
+def lantern_count(img, frac, config=None):
+    # Configurable glowing dot ring (defaults to 100 lights × 80 years for 八千岁为春).
+    cfg = config or {}
+    dots = max(10, min(200, int(cfg.get("dots", 100))))
+    early = cfg.get("early", "八十年")
+    final = cfg.get("final", "八十年 × 一百")
+    final_key = cfg.get("final_key", "一百")
     edge = min(1, frac * 1.36)
     opacity = min(1, frac * 12, (1 - frac) * 9)
     if opacity <= 0:
@@ -68,10 +73,10 @@ def lantern_count(img, frac):
     d.ellipse((116, 65, 864, 375), fill=(1, 14, 20, 139))
     plate = plate.filter(ImageFilter.GaussianBlur(52))
     d = ImageDraw.Draw(plate)
-    for i in range(100):
-        a = 2 * math.pi * i / 100
+    for i in range(dots):
+        a = 2 * math.pi * i / dots
         x, y = 490 + 392 * math.sin(a), 220 - 163 * math.cos(a)
-        active = i < 100 * edge
+        active = i < dots * edge
         r = 4 if i % 10 else 7
         d.ellipse(
             (x - r, y - r, x + r, y + r),
@@ -79,9 +84,9 @@ def lantern_count(img, frac):
         )
     # Count labels are cached at the two meaningful plateaus only.
     if edge >= 1:
-        paste(plate, line("八十年 × 一百", "一百", 65, 680), 490, 220)
+        paste(plate, line(final, final_key, 65, 680), 490, 220)
     else:
-        paste(plate, line("八十年", "", 65, 680), 490, 220)
+        paste(plate, line(early, "", 65, 680), 490, 220)
     plate.putalpha(plate.getchannel("A").point(lambda a: round(a * opacity)))
     paste(img, plate, 526, 1090)
 
@@ -90,32 +95,53 @@ def typeset(img, cut, k, journey):
     shot = cut.shot
     f = cut.start + k
     name = shot["world"]
+    project = getattr(journey, "project", {}) or {}
     if journey.count:
         a, b = journey.count
         if a <= f < b:
-            lantern_count(img, (f - a) / (b - a))
-    if name == "end":
-        for j, ch in enumerate("以八千岁为春"):
+            lantern_count(img, (f - a) / (b - a), project.get("counter"))
+    finale = project.get("finale")
+    if finale is None and not project.get("worlds"):
+        finale = {"world": "end", "line": "以八千岁为春", "source": "《 庄 子 · 逍 遥 游 》"}
+    if finale and name == finale.get("world", "end") and finale.get("line"):
+        chars = list(finale["line"])
+        n = len(chars)
+        if n == 6:
+            size, step, x0 = 129, 136, 200
+        else:
+            step = min(136, max(78, round(820 / max(n, 1))))
+            size = min(129, round(step * 0.94))
+            x0 = round(540 - (n - 1) * step / 2)
+        for j, ch in enumerate(chars):
             u = ease((k - 3 * j) / 11)
             if u:
-                word = line(ch, "", 129, 280, GOLD).copy()
+                word = line(ch, "", size, step * 2, GOLD).copy()
                 word.putalpha(word.getchannel("A").point(lambda a, gain=u: round(a * gain)))
-                paste(img, word, 200 + 136 * j, 1412 + 32 * (1 - u))
-        if k > 24:
-            paste(img, line("《 庄 子 · 逍 遥 游 》", "", 41, 730), 540, 1557)
+                paste(img, word, x0 + step * j, 1412 + 32 * (1 - u))
+        source = finale.get("source", "")
+        if source and k > 24:
+            paste(img, line(source, "", 41, 780), 540, 1557)
         return
-    if name in ("fungi", "cicada", "city", "crown"):
-        title = {"fungi": "朝菌", "cicada": "夏蝉", "city": "人间", "crown": "大椿"}[name]
+    spec = getattr(journey, "worlds", {}).get(name, {})
+    title = spec.get("label", "")
+    if title:
         _, start, end = next(s for s in journey.sections if s[1] <= f < s[2])
         power = min(ease((f - start - 9) / 17), ease((end - f - 14) / 21))
         if power > 0:
-            x = 140 if name != "fungi" else 878
-            chapter = Image.new("RGBA", (196, 410))
-            for j, ch in enumerate(title):
-                paste(chapter, line(ch, "", 99, 196, GOLD), 98, 107 + 108 * j)
+            x = 878 if spec.get("label_side") == "right" else 140
+            chars = list(title)
+            step = 108 if len(chars) <= 2 else max(76, round(240 / len(chars)))
+            size = 99 if len(chars) <= 2 else max(68, round(step * 0.88))
+            h = 107 + step * len(chars) + 120
+            chapter = Image.new("RGBA", (196, max(410, h)))
+            for j, ch in enumerate(chars):
+                paste(chapter, line(ch, "", size, 196, GOLD), 98, 107 + step * j)
             d = ImageDraw.Draw(chapter)
-            d.line((98, 288, 98, 359), fill=GOLD, width=2)
-            d.polygon([(98, 368), (104, 376), (98, 384), (92, 376)], GOLD)
+            tail_y = 107 + step * (len(chars) - 1) + round(size * 0.74)
+            d.line((98, tail_y, 98, tail_y + 71), fill=GOLD, width=2)
+            d.polygon(
+                [(98, tail_y + 80), (104, tail_y + 88), (98, tail_y + 96), (92, tail_y + 88)], GOLD
+            )
             chapter.putalpha(chapter.getchannel("A").point(lambda a: round(a * power)))
             paste(img, chapter, x, 456 - 33 * power)
     caption = line(shot["text"], shot.get("key", "") if k >= cut.accent else "", 68, 961)

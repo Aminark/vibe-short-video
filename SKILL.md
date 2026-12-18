@@ -11,7 +11,7 @@ description: 将中文选题、旁白或分句录音做成带重音字幕与素�
 
 - 先找观众能亲眼看懂的反差。用一句话写开场、一个动作揭示原因、一个变化验证结论。文学改编分清原文、注解与新写的比喻。专业事实找一手出处，记录到项目旁的 sources.md。
 - 根据素材选择 [分镜字段和镜头写法](docs/storyboard.md)。本地视频剪辑优先用 media。让 insert 在关键词响起时换入第二段画面。用一个新的主题时，同时换画面和案例数据。
-- 做穿梭片时，为每一层指定远景、近处遮挡物与下一层入口。相邻几句话共用镜头路径，随旁白改变可见事实。大场景的制作入口在 examples/spring/film.json、engine/scroll.py 和 engine/lettering.py。旧片的地形、题字和数值与原题相关，换题时同步改写。车轮动画的计算与绘制在 examples/wheel/art.py。
+- 做穿梭片时，优先使用 `python tools/new.py work/<项目名> --title "<标题>" --style silk` 生成工程骨架，并参考 `examples/photon/film.json` 直接在 `film.json` 中声明 `worlds`、`motes`、`leaves`、`counter` 和 `finale`（无需修改 `engine/scroll.py` 或 `engine/lettering.py`）。纯 CPU 矢量动画项目可在项目目录放置独立 `art.py` 并实现 `frame(cut, k)`，渲染器会自动加载。
 - 写一行一口气能读完的字幕，最多 18 字。用 say 展开数字读法，text 保留易读写法，key 必须是 text 的原文片段。把关键字留给论点或动作。尽量用同一角色、物件或运动串起前后镜头。
 
 ## 制作与复核
