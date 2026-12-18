@@ -6,6 +6,7 @@
 | --- | --- |
 | 《八千岁为春》 | 取材自[《庄子·逍遥游》](../examples/spring/sources.md)。四张插画使用 OpenAI ImageGen 根据[文本提示词](../examples/spring/art/prompts.md)生成。运镜、云雾与前景粒子由 ModernGL 和 GLSL 实时计算。 |
 | 《一粒光子的十万年》 | 取材自太阳辐射层随机游走与日地光行时间科普（见[物理依据](../examples/photon/sources.md)）。四张 9:16 宇宙与晨光插画由文本生图模型根据[提示词](../examples/photon/art/prompts.md)生成，通过 JSON `worlds` 驱动 3D 浮雕与粒子。 |
+| 《潜入马里亚纳海沟》 | 取材自海洋光照分层、深海热液喷口与挑战者深渊测深数据（见[海洋学依据](../examples/abyss/sources.md)）。四张 9:16 深海博物插画根据[提示词](../examples/abyss/art/prompts.md)生成，使用 `motes: "cyan"` 渲染深海荧光微粒。 |
 | 《车轮为什么会倒转》 | 车、海岸和轮盘均由 [Python 绘制](../examples/wheel/art.py)。[知识点与假设](../examples/wheel/sources.md) |
 | 声音 | 旁白使用 [Kokoro v1.1 zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 通过 sherpa-onnx 在本机合成。配乐和音效由 [silk.py](../engine/silk.py) 与 [score.py](../engine/score.py) 合成。 |
 | 字体 | 预览使用 Google Fonts 的 [Noto Serif SC](https://github.com/google/fonts/blob/main/ofl/notoserifsc/OFL.txt) 和 [Noto Sans SC](https://github.com/google/fonts/blob/main/ofl/notosanssc/OFL.txt)，字体采用 SIL Open Font License。 |
