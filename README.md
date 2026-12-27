@@ -29,12 +29,11 @@ python tools/check.py build/first
 | 题目 | 可以学到什么 | 工程与依据 |
 | --- | --- | --- |
 | [八千岁为春](https://aminark.github.io/vibe-short-video/#spring) | 如何用一百盏灯把古文里的八千年变成可见的比例 | [分镜](examples/spring/film.json) · [原典](examples/spring/sources.md) |
-| [车轮为什么会倒转](https://aminark.github.io/vibe-short-video/#wheel) | 用完全相同的 12 根辐条演示时间采样，纯 CPU 绘制 | [动画代码](examples/wheel/art.py) · [推导](examples/wheel/sources.md) |
 | [潜入马里亚纳海沟](docs/abyss-frames.jpg) | 蓝绿粒子、分层下潜与深度对比 | [分镜](examples/abyss/film.json) · [依据](examples/abyss/sources.md) |
 | [一粒光子的十万年](docs/photon-frames.jpg) | 用连续运镜串起太阳内部的能量输运和窗前的晨光 | [分镜](examples/photon/film.json) · [依据](examples/photon/sources.md) |
 
 ```sh
-python snapcut.py examples/wheel/film.json --sheet
+python snapcut.py examples/first/film.json --sheet
 python snapcut.py examples/spring/film.json --pilot 6
 python snapcut.py examples/photon/film.json --kit
 python tools/check.py build/photon --bpm 90
@@ -55,7 +54,7 @@ npx skills add Aminark/vibe-short-video
 
 > 阅读 SKILL.md，用 examples/first 的两句配音剪一个 A/B 对照。A 在「百分之一」换图，B 提前一秒。分别导出到 build/on-time 和 build/early，告诉我切点相差多少帧。保留原始工程。
 
-从空白选题开始可以用 `python tools/new.py work/my-film --style drive --title "为什么车轮倒转"`，再填入自己的台词与录音。选用插画运镜时改成 `--style silk` 并准备插画。
+从空白选题开始可以用 `python tools/new.py work/my-film --style drive --title "为什么月亮跟着我走"`，再填入自己的台词与录音。选用插画运镜时改成 `--style silk` 并准备插画。
 
 [制作规范](SKILL.md) · [素材与许可](docs/credits.md) · [提交选题](https://github.com/Aminark/vibe-short-video/issues/new?template=topic.md) · [MIT](LICENSE)
 

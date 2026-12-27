@@ -1,6 +1,6 @@
 # 在本机生成普通话旁白
 
-内置样片都带分句配音。大椿样片使用 `--sid 71 --speed 1.14`，车轮样片使用 `--sid 3 --speed 1.12`。改了 `film.json` 的 `shots[].say` 或想换声音时，才需要下载模型。脚本在 CPU 上离线合成，文案留在本机。
+内置样片都带分句配音。大椿样片使用 `--sid 71 --speed 1.14`。改了 `film.json` 的 `shots[].say` 或想换声音时，才需要下载模型。脚本在 CPU 上离线合成，文案留在本机。
 
 ## 安装
 
@@ -24,7 +24,7 @@ tar -xf $archive -C .cache
 下面的命令会**替换样片的配音**。首次为新项目配音时，把路径换成自己的分镜文件并去掉 `--force`。
 
 ```powershell
-python tools/speak.py examples/wheel/film.json --model .cache/kokoro-multi-lang-v1_1 --sid 3 --speed 1.12 --force
+python tools/speak.py examples/spring/film.json --model .cache/kokoro-multi-lang-v1_1 --sid 71 --speed 1.14 --force
 ```
 
 - 每个镜头的 `say` 写成要读出的句子，如「正好差三十度」。字幕 `text` 可保留「正好差 30°」。在生成前检查多音字、数字和英文缩写，生成后逐句试听。
@@ -45,7 +45,7 @@ curl.exe -fL "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
 if ($LASTEXITCODE -ne 0) { throw "模型下载失败" }
 if ((Get-FileHash -Algorithm SHA256 $archive).Hash -ne "7305f7905bfcf77fa0b39388a313f3da35c68d971661a65475b56fb2162c8e63") { throw "识别模型校验失败" }
 tar -xf $archive -C .cache
-python tools/align.py examples/wheel/film.json --model ".cache/$name"
+python tools/align.py examples/spring/film.json --model ".cache/$name"
 ```
 
 脚本读取镜头的 `audio` 文件，默认依次使用 `voice/01.wav` 等。它按渲染时的规则裁去首尾静音，打印每句转写，将关键词首次出现的秒数写入同目录的 `aligned.json` 副本。原稿保持不变。要替换已有副本，追加 `--force`。

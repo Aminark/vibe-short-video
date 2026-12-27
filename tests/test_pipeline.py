@@ -31,7 +31,7 @@ class Pipeline(unittest.TestCase):
             with wave.open(str(self.root / "voice" / name), "wb") as audio:
                 audio.setparams((1, 2, RATE, 0, "NONE", ""))
                 audio.writeframes(tone.astype("<i2").tobytes())
-        self.shots = [{"text": "看车轮", "key": "车轮"}, {"text": "它停了"}]
+        self.shots = [{"text": "看月亮", "key": "月亮"}, {"text": "它升起"}]
 
     def test_absolute_half_beat_grid(self):
         shots = [dict(self.shots[0], audio="voice/01.wav") for _ in range(6)]
@@ -62,8 +62,8 @@ class Pipeline(unittest.TestCase):
         cuts = timeline({"shots": self.shots}, self.root)
         self.assertEqual(
             subtitles(cuts),
-            "1\n00:00:00,000 --> 00:00:00,733\n看车轮\n\n"
-            "2\n00:00:00,733 --> 00:00:01,967\n它停了\n\n",
+            "1\n00:00:00,000 --> 00:00:00,733\n看月亮\n\n"
+            "2\n00:00:00,733 --> 00:00:01,967\n它升起\n\n",
         )
 
     @patch("snapcut.design.SIZE", (36, 64))
@@ -92,13 +92,13 @@ class Pipeline(unittest.TestCase):
 
     def test_alignment_uses_first_match_across_tokens(self):
         result = SimpleNamespace(
-            tokens=["看", "这车", "轮", "车轮"], timestamps=[0, 0.1342, 0.24, 0.46]
+            tokens=["看", "这月", "亮", "月亮"], timestamps=[0, 0.1342, 0.24, 0.46]
         )
-        self.assertEqual(keyword_time(result, "车轮", 0.58), 0.134)
-        self.assertIsNone(keyword_time(result, "车轮", 0.1))
+        self.assertEqual(keyword_time(result, "月亮", 0.58), 0.134)
+        self.assertIsNone(keyword_time(result, "月亮", 0.1))
         self.assertIsNone(keyword_time(result, "速度", 0.58))
         result.timestamps.pop()
-        self.assertIsNone(keyword_time(result, "车轮", 0.58))
+        self.assertIsNone(keyword_time(result, "月亮", 0.58))
 
     def test_custom_worlds_resolve_and_validate(self):
         worlds = resolve_worlds(
@@ -124,6 +124,10 @@ class Pipeline(unittest.TestCase):
             resolve_worlds({"worlds": {"bad": {"track": "missing"}}})
         with self.assertRaisesRegex(ValueError, "weather"):
             resolve_worlds({"worlds": {"bad": {"weather": "snow"}}})
+
+    def test_missing_custom_art_names_the_required_script(self):
+        with self.assertRaisesRegex(ValueError, r"art\.py"):
+            load_art(self.root)
 
     def test_scaffold_and_dynamic_art_loader(self):
         dest = self.root / "new_silk"

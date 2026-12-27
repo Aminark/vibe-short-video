@@ -20,9 +20,7 @@ from engine.timeline import FPS, RATE, soundtrack, subtitles, timeline
 def load_art(folder: Path):
     script = folder / "art.py"
     if not script.is_file():
-        from examples.wheel.art import frame
-
-        return frame
+        raise ValueError(f"自定义场景需要 {script}，或使用 scene: card")
     spec = importlib.util.spec_from_file_location(f"snapcut_art_{abs(hash(script))}", script)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"无法加载动画脚本 {script}")

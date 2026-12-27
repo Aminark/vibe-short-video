@@ -64,4 +64,4 @@ python tools/check.py build/first --bpm 120
 
 - **自定义 3D 穿梭片（无需改 Python 代码）**：参考[《一粒光子的十万年》](../examples/photon/film.json)，在 `film.json` 里设置 `"style": "silk"`，并直接写 `worlds`（每个场景指定 `art` 插画路径、`track` 运镜预设 `tree`/`fungi`/`cicada`/`city`/`crown`、`relief` 浮雕预设 `canopy`/`macro`/`close`/`panorama`、可选 `label`/`label_side`/`weather`）、`motes`（`gold`/`amber`/`cyan`/`white`）、`leaves`（`true`/`false`）、`counter` 计数环和 `finale` 落版题字。
 - **古树样片**：[《八千岁为春》](../examples/spring/film.json)沿用内置默认 `worlds` 配置，复制项目时带上整个 `art/` 即可复用。
-- **纯 CPU 矢量动画**：[《车轮为什么会倒转》](../examples/wheel/film.json)用 `scene` 选择具体动画。若在自己的项目目录下新建 `art.py` 并实现 `frame(cut, k)`，渲染器会自动加载当前项目的 `art.py`，无需改动主程序。
+- **纯 CPU 矢量动画**：默认的 `scene: card` 可直接生成字卡。使用其他自定义场景时，在项目目录提供 `art.py` 并实现 `frame(cut, k)`，根据 `cut.shot["scene"]` 选择动画。只运行来自可信项目的脚本。

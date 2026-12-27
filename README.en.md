@@ -27,12 +27,11 @@ Open `build/first/film.mp4`. Missing glyphs? Run `python tools/font.py` to fetch
 | Film | Learn from the project |
 | --- | --- |
 | [8,000-Year Spring](https://aminark.github.io/vibe-short-video/#spring) | [Count a hundred lifetimes](examples/spring/film.json) in a moving illustration |
-| [Wagon-wheel illusion](https://aminark.github.io/vibe-short-video/#wheel) | [Draw and sample the spokes](examples/wheel/art.py) on CPU |
 | [Mariana Trench](docs/abyss-frames.jpg) | [Set up an underwater descent](examples/abyss/film.json) |
 | [A photon's journey](docs/photon-frames.jpg) | [Connect solar energy transport to a morning window](examples/photon/film.json) |
 
 ```sh
-python snapcut.py examples/wheel/film.json --sheet
+python snapcut.py examples/first/film.json --sheet
 python snapcut.py examples/spring/film.json --pilot 6
 python snapcut.py examples/photon/film.json --kit
 python tools/check.py build/photon --bpm 90

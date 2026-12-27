@@ -27,7 +27,6 @@ h2 { margin:0 0 16px; font-size:20px }
 #films img { width:37%; max-width:152px; aspect-ratio:1.55; object-fit:cover; border-radius:5px }
 #films a[aria-current=true] img { outline:2px solid var(--gold); outline-offset:4px }
 #films a[aria-current=true] { color:var(--gold) }
-#films a[href="#wheel"] img { object-position:50% 98% }
 small,footer { color:var(--quiet); font-size:14px; font-weight:400 }
 small { display:block; margin-top:5px }
 footer { padding-block:42px 28px; font-size:13px }
