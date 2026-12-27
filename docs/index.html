@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>有声知识短片放映室 · Vibe Short Video</title>
+  <meta name="description" content="在线观看有声知识短片，查看每条影片的旁白、分镜和代码。用 Python 和 FFmpeg 在本机制作 9:16 视频。">
+  <meta property="og:title" content="Vibe Short Video · 有声知识短片放映室">
+  <meta property="og:description" content="听到「百分之一」，江城切到大椿。看样片，带走可以修改的工程。">
+  <meta property="og:image" content="https://aminark.github.io/vibe-short-video/first.jpg">
+  <link rel="stylesheet" href="gallery/style.css">
+  <script defer src="gallery/player.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#spring" lang="en"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M2 4h7l7 19L26 4h8L19 32h-7z"/><path fill="#fff5dc" d="M14 4v13l7-13z"/></svg>Vibe Short Video</a>
+    <nav><a href="https://github.com/Aminark/vibe-short-video#readme">制作指南</a><a href="https://github.com/Aminark/vibe-short-video" lang="en">GitHub ↗</a></nav>
+  </header>
+  <main>
+    <article>
+      <img id="poster" src="gallery/spring.jpg" alt="" fetchpriority="high">
+      <div id="copy">
+        <p id="detail"></p>
+        <h1>八千岁为春</h1>
+        <p id="hook">你活了八十年。这棵树的春天，才过了百分之一。</p>
+        <div class="actions">
+          <button id="watch"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path fill="currentColor" d="M3 1L16 9 3 17Z"/></svg>播放短片</button>
+          <a id="project">查看分镜 ↗</a>
+          <a id="source">创作依据 ↗</a>
+        </div>
+      </div>
+    </article>
+    <section aria-labelledby="selection">
+      <h2 id="selection">选片</h2>
+      <div id="films"></div>
+    </section>
+    <noscript><a href="spring.mp4">播放《八千岁为春》</a></noscript>
+  </main>
+  <dialog aria-label="短片播放">
+    <button id="close" aria-label="关闭播放">×</button>
+    <video controls playsinline preload="none"></video>
+    <a id="download">打开 MP4</a>
+  </dialog>
+  <footer>普通话合成旁白 · 部分画面由 AI 生成 · <a href="https://github.com/Aminark/vibe-short-video/blob/main/docs/credits.md">素材与许可</a></footer>
+</body>
+</html>

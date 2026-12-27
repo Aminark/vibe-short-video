@@ -11,4 +11,4 @@
 | 声音 | 旁白使用 [Kokoro v1.1 zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 通过 sherpa-onnx 在本机合成。配乐和音效由 [silk.py](../engine/silk.py) 与 [score.py](../engine/score.py) 合成。 |
 | 字体 | 预览使用 Google Fonts 的 [Noto Serif SC](https://github.com/google/fonts/blob/main/ofl/notoserifsc/OFL.txt) 和 [Noto Sans SC](https://github.com/google/fonts/blob/main/ofl/notosanssc/OFL.txt)，字体采用 SIL Open Font License。 |
 
-仓库只附渲染所需的示例图、分句录音和一条压缩预览。模型权重、字体和 FFmpeg 程序需独立安装。代码不调用云端配音接口，不读取抖音账号。发布自制作品前，请确认新增素材的使用范围，并按发布平台要求标识合成内容。
+仓库只附渲染所需的示例图、分句录音和压缩预览。模型权重、字体和 FFmpeg 程序需独立安装。代码不调用云端配音接口，不读取抖音账号。发布自制作品前，请确认新增素材的使用范围，并按发布平台要求标识合成内容。

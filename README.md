@@ -1,161 +1,62 @@
-<div align="center">
+# Vibe Short Video · 让旁白指挥镜头
 
-# 🎬 Vibe Short Video · 有声知识短片 Agent Skill
+用 Python 和 FFmpeg 把中文旁白、图片与本地视频剪成 **9:16 有声知识短片**。可以直接运行，也可以交给 Claude Code 或 Codex。内置样片附带录音，试剪无需 API Key、语音模型或浏览器。
 
-**让旁白指挥镜头。** 给 Claude Code / Codex 一个选题或几张图，一键生成抖音、小红书「Vibe 知识大赏」风格的 9:16 有声科普短片。
+**[▶ 在线看样片](https://aminark.github.io/vibe-short-video/) · [下载 5 秒试片](https://raw.githubusercontent.com/Aminark/vibe-short-video/main/docs/first.mp4) · [打开两镜工程](examples/first/film.json) · [English](README.en.md)**
 
-**免浏览器 · 免云端 API · 离线中文配音 · 重音高亮字幕 · 3D 浮雕穿梭运镜 · 双比例封面与无配乐版一键出片**
+[![从「80 年」字卡到江城，听到「百分之一」的瞬间切换到大椿](docs/first.jpg)](https://aminark.github.io/vibe-short-video/#first)
 
-<p>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea043?style=flat-square" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/Agents-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-1f2937?style=flat-square" alt="AI Agents">
-  <img src="https://img.shields.io/badge/Demos-4%20Built--in%20Films-d97706?style=flat-square" alt="4 Built-in Demos">
-  <a href="README.en.md"><img src="https://img.shields.io/badge/Docs-English-0969da?style=flat-square" alt="English README"></a>
-</p>
+**听到「百分之一」的瞬间，江城切到古树。** 中图和右图只差一帧。第二句从第 52 帧开始，`key_at` 是裁掉首尾静音后的 2.28 秒。按 30 fps 计算，`52 + round(2.28 × 30) = 120`。第 120 帧（从零计数）换图，字幕同步变黄。
 
-<p>
-  <a href="#四种画风实时预览">四种画风预览</a> ·
-  <a href="#30-秒跑出第一条视频">30 秒上手</a> ·
-  <a href="#安装为-ai-agent-skill">安装 Skill</a> ·
-  <a href="#零代码定制新题材">零代码换题材</a> ·
-  <a href="#为什么选择-vibe-short-video">核心特性</a> ·
-  <a href="docs/storyboard.md">分镜教程</a> ·
-  <a href="docs/voice.md">离线配音与对齐</a> ·
-  <a href="README.en.md">English</a>
-</p>
+## 先剪出第一条
 
-</div>
+准备 Python 3.10+、带 libx264 的 FFmpeg、ffprobe 和中文字体。建议在虚拟环境里运行。
 
----
-
-## 四种画风实时预览
-
-仓库内置 **4 条完整可复现样片**（均自带分句中文旁白，克隆即可直接渲染，**无需下载模型、无需 API Key、无需 Chrome/Playwright**）：
-
-| 国风工笔 · [《八千岁为春》](examples/spring) | 宇宙暗金 · [《一粒光子的十万年》](examples/photon) | 深海荧光 · [《潜入马里亚纳海沟》](examples/abyss) | 复古剪纸 · [《车轮为什么会倒转》](examples/wheel) |
-| :---: | :---: | :---: | :---: |
-| ![八千岁为春动图预览](docs/spring.gif) | ![一粒光子的十万年动图预览](docs/photon.gif) | ![潜入马里亚纳海沟动图预览](docs/abyss.gif) | ![车轮为什么会倒转动图预览](docs/wheel.gif) |
-| 3D 浮雕穿梭 · 雨丝天灯 · 古琴配乐 | **纯 JSON 驱动** · 琥珀星尘 · 晨光雨窗 | **纯 JSON 驱动** · 深海荧光 · 万米水压 | **纯 CPU 矢量渲染** · 无需显卡 · 电钢卡点 |
-| [▶ 有声成片 MP4](https://raw.githubusercontent.com/Aminark/vibe-short-video/main/docs/spring.mp4) · [源码](examples/spring/film.json) | [物理依据](examples/photon/sources.md) · [源码](examples/photon/film.json) | [海洋依据](examples/abyss/sources.md) · [源码](examples/abyss/film.json) | [原理拆解](examples/wheel/sources.md) · [源码](examples/wheel/film.json) |
-
-<details>
-<summary><b>展开查看高清五联分镜长图（《八千岁为春》 / 《一粒光子的十万年》 / 《潜入马里亚纳海沟》）</b></summary>
-
-#### 1. 《八千岁为春》（《庄子·逍遥游》国风改编）
-[![八千岁为春五联分镜](docs/frames.jpg)](https://raw.githubusercontent.com/Aminark/vibe-short-video/main/docs/spring.mp4)
-
-#### 2. 《一粒光子的十万年》（太阳辐射层随机游走 · 零 Python 改动）
-![一粒光子的十万年五联分镜](docs/photon-frames.jpg)
-
-#### 3. 《潜入马里亚纳海沟》（10,984 米深海垂直下潜 · 蓝绿荧光微粒）
-![潜入马里亚纳海沟五联分镜](docs/abyss-frames.jpg)
-
-</details>
-
----
-
-## 为什么选择 Vibe Short Video？
-
-| 痛点 | 传统脚本 / 浏览器渲染方案 | Vibe Short Video |
-| :--- | :--- | :--- |
-| **渲染依赖** | 需要重型无头浏览器 + Node/Remotion 工程 | 纯 Python + FFmpeg，OpenGL / CPU 双引擎直出 H.264 |
-| **画风复用** | 换个题材就要重写整套前端动效代码 | `film.json` 直接配置 `worlds / motes / counter / finale`，换 4 张图即出 3D 穿梭大片 |
-| **字幕与卡点** | 字幕与语音脱节、音乐盖过人声 | **先听旁白再排半拍网格**，SenseVoice 毫秒级对齐关键词重音，说话自动压低 BGM |
-| **实拍混剪** | 只能做纯动画或只能剪实拍 | 原生支持本地照片/视频 `media`，读到关键词瞬间自动 `insert` 切镜 |
-| **发布交付** | 只导出一个裸视频，封面文案还得另做 | `--kit` 一次输出 `film.mp4`、`no-music.mp4`（方便换平台热门音乐）、9:16/3:4 封面、SRT 字幕、分镜拼图和发布文案 |
-| **质量验收** | 肉眼排查黑帧、音画不同步 | 内置 `tools/check.py` 自动全帧解码验收：检查帧数、黑帧、定格、音轨峰值与切点偏差 |
-
----
-
-## 安装为 AI Agent Skill
-
-支持 **Claude Code、Codex、Cursor、OpenClaw** 等兼容 `SKILL.md` 规范的 AI 编程 Agent：
-
-```shell
-# 方式一：通过 skills CLI 一行安装（推荐）
-npx skills add Aminark/vibe-short-video
-
-# 方式二：直接克隆到 Claude Code / Codex 全局 Skills 目录
-git clone https://github.com/Aminark/vibe-short-video.git ~/.claude/skills/vibe-short-video
-# Codex 用户可克隆到 ~/.codex/skills/vibe-short-video
-```
-
-装好后，直接把下面这段提示词发给 Agent：
-
-```text
-请读取 SKILL.md，用 vibe-short-video 做一条 35 秒有声科普短片。
-题目是“为什么月亮总跟着我走”。
-先核对视差原理并写好 sources.md，用 tools/new.py 建工程，先给我 6 秒试片（--pilot 6）和分镜拼图，确认后再出完整发布包（--kit）。
-```
-
----
-
-## 30 秒跑出第一条视频
-
-环境只需 **Python 3.10+** 和带 `libx264` 的 **FFmpeg / ffprobe**（Windows / macOS / Linux 均可，建议虚拟环境）：
-
-```shell
+```sh
 git clone https://github.com/Aminark/vibe-short-video.git
 cd vibe-short-video
 python -m pip install -r requirements.txt
+python snapcut.py examples/first/film.json --kit
+python tools/check.py build/first
+```
 
-# 1) 渲染默认国风样片《八千岁为春》（带封面、无配乐版、SRT 字幕、发布文案）
-python snapcut.py --kit
+打开 `build/first/film.mp4`。这个例子只用 CPU。缺少中文字体时先运行 `python tools/font.py`，或将 `SNAPCUT_FONT` 设为本机中文字体文件的路径。
 
-# 2) 渲染宇宙科普样片《一粒光子的十万年》
+**试着改一处。** 把 [两镜工程](examples/first/film.json) 复制到 `work/first/film.json`，将第二镜的 `key_at` 从 `2.28` 改成 `1.28`。运行 `python snapcut.py work/first/film.json --out build/early`，听一遍提前一秒的版本。用 [分镜教程](docs/storyboard.md) 换成自己的图片和录音。
+
+## 挑一条片子拆开看
+
+| 题目 | 可以学到什么 | 工程与依据 |
+| --- | --- | --- |
+| [八千岁为春](https://aminark.github.io/vibe-short-video/#spring) | 如何用一百盏灯把古文里的八千年变成可见的比例 | [分镜](examples/spring/film.json) · [原典](examples/spring/sources.md) |
+| [车轮为什么会倒转](https://aminark.github.io/vibe-short-video/#wheel) | 用完全相同的 12 根辐条演示时间采样，纯 CPU 绘制 | [动画代码](examples/wheel/art.py) · [推导](examples/wheel/sources.md) |
+| [潜入马里亚纳海沟](docs/abyss-frames.jpg) | 蓝绿粒子、分层下潜与深度对比 | [分镜](examples/abyss/film.json) · [依据](examples/abyss/sources.md) |
+| [一粒光子的十万年](docs/photon-frames.jpg) | 用连续运镜串起太阳内部的能量输运和窗前的晨光 | [分镜](examples/photon/film.json) · [依据](examples/photon/sources.md) |
+
+```sh
+python snapcut.py examples/wheel/film.json --sheet
+python snapcut.py examples/spring/film.json --pilot 6
 python snapcut.py examples/photon/film.json --kit
-
-# 3) 渲染深海探索样片《潜入马里亚纳海沟》
-python snapcut.py examples/abyss/film.json --kit
-
-# 4) 无显卡 / 纯 CPU 环境？直接渲染复古剪纸样片《车轮为什么会倒转》或两镜实拍示例
-python snapcut.py examples/wheel/film.json --kit
-python snapcut.py examples/first/film.json
+python tools/check.py build/photon --bpm 90
 ```
 
-打开 **`build/<项目名>/film.mp4`** 即可观看成片，同目录还会生成：
-- `no-music.mp4` — 保留旁白与转场音效的无配乐版（上传抖音/小红书时直接配平台热歌）
-- `cover-9x16.jpg` & `cover-3x4.jpg` — 抖音竖屏与小红书 3:4 双比例高对比封面
-- `captions.srt`、`cuts.json`、`sheet.jpg`、`publish.txt` — 外挂字幕、帧级切点表、分镜拼图与发布文案
+- `--sheet` 输出分镜拼图、字幕和切点表。`--pilot 6` 保留整句，片长可能略超 6 秒。
+- `--kit` 额外生成无配乐版（保留旁白和音效）、两种比例的封面和发布文案。默认成片是 1080 × 1920、30 fps、H.264 + AAC。
+- `silk` 场景需要可用的 OpenGL 上下文。用 `worlds` 指定插画与运镜，用 `motes`、`counter`、`finale` 控制粒子、计数和题字。自定义 `art.py` 会在本机执行，只运行可信工程。
+- `key_at` 可手填，也可用 [Kokoro 配音与 SenseVoice 对齐](docs/voice.md)。省略时按文字比例估算。`tools/check.py` 解码检查帧数、黑帧、音轨与计划切点，重音是否听起来自然仍需试听。
 
-> **小贴士**
-> - **同款字体**：运行 `python tools/font.py` 自动下载开源思源宋体与思源黑体（只需一次）。
-> - **先看开头 6 秒**：追加 `--pilot 6` 仅渲染前 6 秒并保留完整分句；追加 `--sheet` 秒出分镜拼图。
-> - **自动体检**：运行 `python tools/check.py build/photon --bpm 90` 核对音画时长、0 黑帧与节拍精度。
+## 给 Agent 的起步任务
 
----
-
-## 零代码定制新题材
-
-用内置脚手架 1 秒创建新项目（支持 `silk` 3D 穿梭风 / `drive` 纯 CPU 实拍卡点风）：
-
-```shell
-python tools/new.py work/moon --title "为什么月亮总跟着我走" --style silk
+```sh
+npx skills add Aminark/vibe-short-video
 ```
 
-只需在 `work/moon/film.json` 里填写 `worlds`（场景图、运镜预设、浮雕形态、章节竖字、雨丝/天灯天气）、`motes`（`gold`/`amber`/`cyan`/`white`）、`counter`（100 点动态计数环）和 `finale`（收尾金字题匾），**无需修改任何 Python 代码**即可渲染全新 3D 短片。
+也可以把仓库克隆到 `~/.codex/skills/vibe-short-video` 或 `~/.claude/skills/vibe-short-video`。将下面的任务发给 Agent。
 
-- 详细字段与本地素材混剪写法见 [**分镜与实拍剪辑指南**](docs/storyboard.md)
-- 需要离线合成中文配音（Kokoro v1.1 zh）与自动校准关键词时间（SenseVoice INT8），见 [**离线配音与对齐教程**](docs/voice.md)
+> 阅读 SKILL.md，用 examples/first 的两句配音剪一个 A/B 对照。A 在「百分之一」换图，B 提前一秒。分别导出到 build/on-time 和 build/early，告诉我切点相差多少帧。保留原始工程。
 
----
+从空白选题开始可以用 `python tools/new.py work/my-film --style drive --title "为什么车轮倒转"`，再填入自己的台词与录音。选用插画运镜时改成 `--style silk` 并准备插画。
 
-## 工作原理
+[制作规范](SKILL.md) · [素材与许可](docs/credits.md) · [提交选题](https://github.com/Aminark/vibe-short-video/issues/new?template=topic.md) · [MIT](LICENSE)
 
-1. **先听旁白**：FFmpeg 解码每句录音，自动裁去首尾静音并保留句中呼吸停顿；镜头长度向上对齐到半拍网格，绝不截断尾音。
-2. **再锁重音**：音乐节拍控制句子交接，关键词时间戳（`key_at`）精确控制高亮变色与 `insert` 切镜，允许在两拍之间丝滑切换画面。
-3. **最后合成**：ModernGL + GLSL（或纯 CPU Pillow/aggdraw）逐帧渲染 1080×1920 30fps 画面，程序合成五声调式/电钢配乐与转场音效，人声响起自动闪避音乐，经 FFmpeg 编码输出 BT.709 H.264 / AAC。
-
----
-
-## 一起做下一期 & Star 支持
-
-如果这个项目帮到了你，欢迎点一个 **Star ⭐** 让更多人看到！
-
-- 有想亲眼看懂的硬核知识点？欢迎 [**提一个选题 Issue**](https://github.com/Aminark/vibe-short-video/issues/new?template=topic.md)
-- 欢迎 PR 提交新的科普案例、视觉运镜或动画模块（提交前请运行 `python -m unittest discover -s tests`）
-
-本项目受 [vibe-knowledge-film](https://github.com/HeyChengC/vibe-knowledge-film) 的知识动画思路、[vibe-zhishi](https://github.com/gnipbao/vibe-zhishi) 的试片与发布流程及 [chengfeng-videocut-skills](https://github.com/Agentchengfeng/chengfeng-videocut-skills) 的剪辑工作流启发，与抖音、小红书及以上项目无官方合作关系。
-
-[MIT 开源许可](LICENSE) · [示例素材来源与第三方依赖](docs/credits.md) · [English Documentation](README.en.md)
+提交改动前请运行 `python -m unittest discover -s tests`。

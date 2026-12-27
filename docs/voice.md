@@ -1,6 +1,6 @@
 # 在本机生成普通话旁白
 
-两部样片都带分句配音。大椿样片使用 `--sid 71 --speed 1.14`，车轮样片使用 `--sid 3 --speed 1.12`。改了 `film.json` 的 `shots[].say` 或想换声音时，才需要下载模型。脚本在 CPU 上离线合成，文案留在本机。
+内置样片都带分句配音。大椿样片使用 `--sid 71 --speed 1.14`，车轮样片使用 `--sid 3 --speed 1.12`。改了 `film.json` 的 `shots[].say` 或想换声音时，才需要下载模型。脚本在 CPU 上离线合成，文案留在本机。
 
 ## 安装
 
@@ -12,12 +12,12 @@ New-Item -ItemType Directory -Force .cache | Out-Null
 $archive = ".cache/kokoro-multi-lang-v1_1.tar.bz2"
 curl.exe -fL "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_1.tar.bz2" -o $archive
 if ($LASTEXITCODE -ne 0) { throw "模型下载失败" }
-$sha256 = "b78e1ac42b852e839cceaafbe88f66806bf5860992d1d7b9a3f2ad1198427aed"
+$sha256 = "6875844c082121da6e448dcb1e7f22f579042589e48611907a7d4913e88bed62"
 if ((Get-FileHash -Algorithm SHA256 $archive).Hash -ne $sha256) { throw "模型校验失败，请检查下载来源" }
 tar -xf $archive -C .cache
 ```
 
-压缩包约 365 MB。其他系统可下载[同一模型包](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_1.tar.bz2)，核对上面的 SHA-256 后解压到 `.cache/`。模型目录内应能直接看到 `model.onnx` 和 `voices.bin`。
+以上摘要对应 [sherpa-onnx 官方资产 946899590](https://api.github.com/repos/k2-fsa/sherpa-onnx/releases/assets/946899590)（364,828,737 字节）。同名文件可能更新。若校验失败，请先核对[上游发布记录](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models)中的文件名和摘要，再解压。其他系统可下载[同一模型包](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_1.tar.bz2)，核对上面的 SHA-256 后解压到 `.cache/`。模型目录内应能直接看到 `model.onnx` 和 `voices.bin`。
 
 ## 生成
 

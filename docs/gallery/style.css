@@ -1,0 +1,58 @@
+* { box-sizing:border-box }
+:root { color-scheme:dark; --base:#081e24; --gold:#ffdb91; --quiet:#bdd2d0; --gutter:clamp(24px,6.8vw,118px) }
+body { margin:0 auto; color:#fff7e8; background:var(--base); max-width:1800px; font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif }
+button,a { cursor:pointer; font:inherit; color:inherit; text-decoration:none; border:0 }
+button:focus-visible,a:focus-visible { outline:3px solid white; outline-offset:5px }
+a:hover { color:var(--gold) }
+header,nav,.brand,.actions,#watch,#films a { display:flex; align-items:center }
+header { justify-content:space-between; padding:26px var(--gutter); position:relative; z-index:1 }
+.brand { font-size:21px; font-weight:700; gap:9px; letter-spacing:-.5px }
+.brand svg,#detail { color:var(--gold) }
+nav { gap:30px; font-size:15px }
+article { position:relative; isolation:isolate; display:flex; align-items:center; min-height:clamp(580px,75svh,840px); margin-top:-86px; padding:112px var(--gutter) 50px }
+#poster,article::after { position:absolute; inset:0 0 0 auto; height:100%; z-index:-1 }
+#poster { width:70%; object-fit:cover; object-position:50% 64% }
+article::after { content:""; width:100%; background:linear-gradient(0deg,var(--base),transparent 25%,transparent 77%,#051518ad),linear-gradient(90deg,var(--base) 30%,#081e24db 39%,transparent 68%) }
+#copy { width:min(48%,650px) }
+#detail { margin:0 0 19px; font-size:15px; letter-spacing:.06em }
+h1 { font:700 clamp(43px,5.3vw,93px)/1.25 "Songti SC",SimSun,serif; letter-spacing:.03em; text-wrap:balance; margin:0 }
+#hook { max-width:20em; color:#e8eee9; font-size:clamp(17px,1.45vw,24px); line-height:1.85; margin:20px 0 35px; white-space:pre-line }
+.actions { flex-wrap:wrap; gap:23px; font-size:15px }
+#watch { background:var(--gold); color:#0a2227; font-weight:700; gap:10px; padding:15px 28px; border-radius:7px; font-size:17px }
+#watch:hover { background:#fff0bd }
+section,footer { padding:0 var(--gutter) }
+h2 { margin:0 0 16px; font-size:20px }
+#films { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr)); gap:24px 32px }
+#films a { gap:16px; font-size:18px; font-weight:bold }
+#films img { width:37%; max-width:152px; aspect-ratio:1.55; object-fit:cover; border-radius:5px }
+#films a[aria-current=true] img { outline:2px solid var(--gold); outline-offset:4px }
+#films a[aria-current=true] { color:var(--gold) }
+#films a[href="#wheel"] img { object-position:50% 98% }
+small,footer { color:var(--quiet); font-size:14px; font-weight:400 }
+small { display:block; margin-top:5px }
+footer { padding-block:42px 28px; font-size:13px }
+dialog { background:transparent; text-align:center; border:0; padding:0; overflow:visible }
+dialog::backdrop { background:#020c10f2 }
+video { display:block; height:min(82svh,155vw); aspect-ratio:9/16; background:#000; margin-bottom:8px }
+#close { position:absolute; right:-50px; top:0; font-size:32px; line-height:42px; background:transparent; width:44px }
+@media(max-width:800px) {
+  header { padding-block:20px }
+  .brand { font-size:17px; gap:4px }
+  .brand svg { width:24px }
+  nav,.actions { gap:15px; font-size:14px }
+  article { margin-top:-74px; align-items:end; padding-top:clamp(305px,66vw,420px); min-height:auto; padding-bottom:38px }
+  #poster { height:78%; width:100%; object-position:50% 92% }
+  article::after { background:linear-gradient(#03151cd9,transparent 24%,#081e2420 39%,#081e24ea 65%,var(--base) 78%) }
+  #copy { width:100% }
+  #detail { text-shadow:0 1px 7px black; margin-bottom:9px }
+  #watch { padding:12px 17px; font-size:16px; gap:6px }
+  #hook { margin:12px 0 22px }
+  #close { right:0; top:-46px }
+  #films { gap:18px }
+}
+@media(max-width:410px) {
+  nav a:first-child { display:none }
+  .actions { gap:12px; font-size:13px }
+  #watch { padding:12px }
+  h1 { font-size:38px }
+}
