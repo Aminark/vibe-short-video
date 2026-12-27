@@ -1,8 +1,12 @@
-# Vibe Short Video · 让旁白指挥镜头
+# Vibe Short Video · 用 Python 把中文旁白剪成短片
 
 用 Python 和 FFmpeg 把中文旁白、图片与本地视频剪成 **9:16 有声知识短片**。可以直接运行，也可以交给 Claude Code 或 Codex。内置样片附带录音，试剪无需 API Key、语音模型或浏览器。
 
-**[▶ 在线看样片](https://aminark.github.io/vibe-short-video/) · [下载 5 秒试片](https://raw.githubusercontent.com/Aminark/vibe-short-video/main/docs/first.mp4) · [打开两镜工程](examples/first/film.json) · [English](README.en.md)**
+**[▶ 先看《雨夜追车》](https://aminark.github.io/vibe-short-video/watch/shutter/) · [片库与工程下载](https://aminark.github.io/vibe-short-video/watch/) · [下载 5 秒试片](https://raw.githubusercontent.com/Aminark/vibe-short-video/main/docs/first.mp4) · [打开两镜工程](examples/first/film.json) · [English](README.en.md)**
+
+[![同一辆车，两种快门。拖动滑杆观察雨夜的尾灯光轨](docs/night.jpg)](https://aminark.github.io/vibe-short-video/watch/shutter/#experiment)
+
+**光轨长十倍，车就快十倍吗？** [自己调一次快门](https://aminark.github.io/vibe-short-video/watch/shutter/#experiment)，再看[雨街的绘制代码](examples/shutter/art.py)和[七镜脚本](examples/shutter/README.md)。画面由 Python 生成，预览附中英字幕。想快速跑通渲染器，可以从下面的两镜试剪开始。
 
 [![从「80 年」字卡到江城，听到「百分之一」的瞬间切换到大椿](docs/first.jpg)](https://aminark.github.io/vibe-short-video/#first)
 

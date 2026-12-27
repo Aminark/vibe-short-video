@@ -2,7 +2,7 @@
 
 Turn Mandarin narration, local footage and illustrations into vertical explainers with Python and FFmpeg. Run the CLI directly or install the [agent skill](SKILL.md) with `npx skills add Aminark/vibe-short-video`.
 
-**[Watch the films](https://aminark.github.io/vibe-short-video/) · [5-second MP4](https://raw.githubusercontent.com/Aminark/vibe-short-video/main/docs/first.mp4) · [Two-shot project](examples/first/film.json) · [中文](README.md)**
+**[Night chase · interactive shutter demo](https://aminark.github.io/vibe-short-video/watch/shutter/) · [Films and project downloads](https://aminark.github.io/vibe-short-video/watch/) · [5-second MP4](https://raw.githubusercontent.com/Aminark/vibe-short-video/main/docs/first.mp4) · [Two-shot project](examples/first/film.json) · [中文](README.md)**
 
 [![A title card, a city at night and a cut to a tree on the spoken keyword](docs/first.jpg)](https://aminark.github.io/vibe-short-video/#first)
 

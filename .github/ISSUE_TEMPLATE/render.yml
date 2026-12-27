@@ -1,0 +1,22 @@
+name: 渲染或播放问题
+description: 报告无法运行、字幕错位或播放异常
+title: "[反馈] "
+body:
+  - type: input
+    id: where
+    attributes:
+      label: 哪部片子，在哪一秒？
+      placeholder: "例如《雨夜追车》00:06，或 examples/first 首次运行"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 运行的命令、预期结果和实际现象
+      description: 请删除真实姓名、本机绝对路径、密钥和未公开素材。
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: 系统、浏览器或 Python 和 FFmpeg 版本

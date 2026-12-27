@@ -1,0 +1,82 @@
+{
+  "title": "雨夜追车，哪辆更快？",
+  "title_en": "The light trail trap",
+  "cover_line": "长十倍的光轨，快十倍的车？",
+  "description": "同一条雨街，两道相差十倍的尾灯光轨。把监控定格，量出尾灯移动的距离。你能仅凭一张照片判断车速吗？",
+  "bpm": 104,
+  "shots": [
+    {
+      "text": "光轨长十倍，车就快十倍吗",
+      "key": "十倍",
+      "say": "光轨长十倍，车就快十倍吗？",
+      "en": "Ten times the trail. Ten times the speed?",
+      "scene": "step1",
+      "caption": "cinema",
+      "fx": "whoosh",
+      "key_at": 0.9
+    },
+    {
+      "text": "盯住这盏尾灯",
+      "key": "尾灯",
+      "say": "盯住这盏尾灯。",
+      "en": "Keep an eye on this tail light.",
+      "scene": "step2",
+      "caption": "cinema",
+      "key_at": 1.08
+    },
+    {
+      "text": "一秒，它横穿六百个像素",
+      "key": "六百",
+      "say": "一秒，它横穿六百个像素。",
+      "en": "It travels 600 pixels in one second.",
+      "scene": "step3",
+      "caption": "cinema",
+      "key_at": 1.38
+    },
+    {
+      "text": "快门开多久，就记下多长的路",
+      "key": "快门",
+      "say": "快门开多久，就记下多长的路。",
+      "en": "The shutter records the path while open.",
+      "scene": "step4",
+      "caption": "cinema",
+      "fx": "click",
+      "key_at": 0.06
+    },
+    {
+      "text": "开半秒，拖出三百个像素",
+      "key": "半秒",
+      "say": "开半秒，拖出三百个像素。",
+      "en": "Half a second leaves a 300 px trail.",
+      "scene": "step5",
+      "caption": "cinema",
+      "key_at": 0.24
+    },
+    {
+      "text": "只开二十分之一秒，就剩三十",
+      "key": "三十",
+      "say": "只开二十分之一秒，就剩三十。",
+      "en": "At 1/20 second, only 30 pixels remain.",
+      "scene": "step6",
+      "caption": "cinema",
+      "fx": "click",
+      "key_at": 3.54
+    },
+    {
+      "text": "其实是同一辆车，速度从没变",
+      "key": "同一辆",
+      "say": "其实是同一辆车，速度从没变。",
+      "en": "Same car. Same speed. Different shutter.",
+      "scene": "step7",
+      "caption": "cinema",
+      "key_at": 0.96
+    }
+  ],
+  "narrator": {
+    "model": "Kokoro v1.1 zh",
+    "sid": 71,
+    "speed": 1.14
+  },
+  "series": "影像实验",
+  "preview_frames": 741
+}

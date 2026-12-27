@@ -2,7 +2,7 @@ name: Screening room
 on:
   push:
     branches: [main]
-    paths: ['docs/index.html', 'docs/gallery/**', 'docs/*.mp4', 'docs/first.jpg', '.github/workflows/pages.yml']
+    paths: ['docs/index.html', 'docs/gallery/**', 'docs/*.mp4', 'docs/first.jpg', 'tools/site.py', 'examples/**', '.github/workflows/pages.yml']
   workflow_dispatch:
   workflow_call:
 
@@ -27,15 +27,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          fetch-depth: 0
           persist-credentials: false
       - name: Collect the public player and previews
-        run: |
-          mkdir public
-          cp -r docs/index.html docs/gallery docs/first.jpg docs/*.mp4 public/
-          for id in $(sed -n 's/.*{id: "\([a-z]*\)",.*/\1/p' docs/gallery/player.js); do
-            test -s public/"$id".mp4
-            test -s public/gallery/"$id".jpg
-          done
+        run: python3 tools/site.py --out public
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: public

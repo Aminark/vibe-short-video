@@ -96,7 +96,26 @@ def words(text, key, active):
     return layer
 
 
+@lru_cache(maxsize=96)
+def subtitle(text, key, active):
+    """A quieter, high-contrast option for detailed artwork."""
+    face = font(63)
+    before, _, after = text.partition(key) if key else (text, "", "")
+    result = Image.new("RGBA", (math.ceil(face.getlength(text)) + 60, 120))
+    pen = ImageDraw.Draw(result)
+    x = 30
+    for run, color in ((before, "white"), (key, "#ffe1a9" if active else "white"), (after, "white")):
+        pen.text((x, 56), run, font=face, anchor="lm", fill=color,
+                 stroke_width=5, stroke_fill=(2, 10, 21, 202))
+        x += face.getlength(run)
+    result.thumbnail((998, 120), Image.Resampling.LANCZOS)
+    return result
+
+
 def caption(img, cut, k):
+    if cut.shot.get("caption") == "cinema":
+        paste(img, subtitle(cut.shot["text"], cut.shot.get("key", ""), k >= cut.accent), 540, 1500)
+        return
     distance = k - cut.accent
     sub = words(cut.shot["text"], cut.shot.get("key", ""), distance >= 0)
     pop = math.sin(math.pi * distance / 7) if 0 < distance < 7 else 0

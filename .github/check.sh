@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 python -m unittest discover -s tests
+for test in examples/*/test_lab.py; do
+  if [[ -f "$test" ]]; then
+    python -m unittest discover -s "$(dirname "$test")" -p test_lab.py
+  fi
+done
 for test in examples/*/test_experiment.py; do
   if [[ -f "$test" ]]; then
     python -m unittest discover -s "$(dirname "$test")" -p test_experiment.py

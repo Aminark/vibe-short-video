@@ -8,6 +8,10 @@ header,nav,.brand,.actions,#watch,#films a { display:flex; align-items:center }
 header { justify-content:space-between; padding:26px var(--gutter); position:relative; z-index:1 }
 .brand { font-size:21px; font-weight:700; gap:9px; letter-spacing:-.5px }
 .brand svg,#detail { color:var(--gold) }
+.archive { display:flex; gap:16px 26px; flex-wrap:wrap; align-items:center; margin:36px 0 0; font-size:15px }
+.archive a:first-child { color:var(--gold); font-weight:700 }
+@media(max-width:610px) { nav a:nth-child(2) { display:none } }
+@media(max-width:370px) { nav a:last-child { display:none } }
 nav { gap:30px; font-size:15px }
 article { position:relative; isolation:isolate; display:flex; align-items:center; min-height:clamp(580px,75svh,840px); margin-top:-86px; padding:112px var(--gutter) 50px }
 #poster,article::after { position:absolute; inset:0 0 0 auto; height:100%; z-index:-1 }
@@ -50,7 +54,7 @@ video { display:block; height:min(82svh,155vw); aspect-ratio:9/16; background:#0
   #films { gap:18px }
 }
 @media(max-width:410px) {
-  nav a:first-child { display:none }
+  nav a:nth-child(2) { display:none }
   .actions { gap:12px; font-size:13px }
   #watch { padding:12px }
   h1 { font-size:38px }
