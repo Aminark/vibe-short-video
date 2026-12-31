@@ -1,5 +1,30 @@
 # 从选题到录音
 
+## 先改一条能播放的样片
+
+在仓库根目录运行下列命令。按[分镜教程](storyboard.md)装好渲染依赖后，可以直接看修改前后的区别。
+
+```shell
+python tools/new.py work/edit --from-example first
+python snapcut.py work/edit/film.json --out build/before
+```
+
+打开 `work/edit/film.json`，把第二镜的 `key_at` 从 `2.28` 调成 `0.5`，再运行下列命令。对比两条片里古树出现的时刻，听听哪次切换更贴合「百分之一」。
+
+```shell
+python snapcut.py work/edit/film.json --out build/after
+```
+
+可用 `python tools/new.py --help` 查看当前仓库所有可选样片。以下是几种常见用法。
+
+| 样片 | 适合试改 |
+| --- | --- |
+| `first` | 两句带配音的大字卡和插入镜头。复制时会把引用的古树素材放进新目录 |
+| `spring` | 默认运镜，替换 `art/` 下的 PNG 插画 |
+| `photon`、`abyss` | 在 `worlds` 里调整场景，试试交换 `motes` 的配色 |
+
+复制命令只接受尚不存在的目录，不能叠加 `--force`、`--title` 或 `--style`。副本带上所需的录音、画面、原样片的来源说明和许可。可以把整个副本移到仓库外，再从仓库根目录运行 `snapcut.py` 并传入分镜的完整路径。原样片的复现说明仍以原工程为例。
+
 ## 新建一个空白工程
 
 在仓库根目录运行下列命令。新建工程只需要 Python 3.10+。

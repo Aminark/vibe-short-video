@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from tools.new import scaffold
+from tools.new import EXAMPLES, ROOT, copy_example, scaffold
 
 
 class Authoring(unittest.TestCase):
@@ -46,3 +46,41 @@ class Authoring(unittest.TestCase):
             with self.subTest(title=title), self.assertRaisesRegex(ValueError, "标题"):
                 scaffold(self.project, title, "drive", force=False)
         self.assertFalse(self.project.exists())
+
+    def test_bundled_copies_have_local_media_and_narration(self):
+        self.assertTrue({"first", "spring", "photon", "abyss"} <= set(EXAMPLES))
+        for name in EXAMPLES:
+            with self.subTest(example=name):
+                film = copy_example(self.project / name, name)
+                data = json.loads(film.read_text(encoding="utf-8"))
+                paths = ["sources.md", "LICENSE"]
+                for i, shot in enumerate(data["shots"], 1):
+                    paths.append(shot.get("audio", f"voice/{i:02}.wav"))
+                    paths.extend(shot[k] for k in ("media", "insert") if k in shot)
+                for key, world in data.get("worlds", {}).items():
+                    paths.append(world.get("art", f"art/{key}.png"))
+                if name == "spring":
+                    paths.extend(f"art/{stem}.png" for stem in ("tree", "city", "fungi", "cicada"))
+                if (ROOT / "examples" / name / "art.py").is_file():
+                    paths.append("art.py")
+                for relative in paths:
+                    path = (film.parent / relative).resolve()
+                    self.assertTrue(path.is_relative_to(film.parent.resolve()), path)
+                    self.assertGreater(path.stat().st_size, 0)
+                self.assertFalse((film.parent / "__pycache__").exists())
+
+    def test_example_copy_refuses_to_merge_or_follow_arbitrary_paths(self):
+        self.project.mkdir()
+        with self.assertRaises(FileExistsError):
+            copy_example(self.project, "first")
+        with self.assertRaises(ValueError):
+            copy_example(self.project / "invalid", "../private")
+        self.assertEqual(list(self.project.iterdir()), [])
+
+    def test_edits_to_example_copy_do_not_affect_the_original(self):
+        source = ROOT / "examples/spring/voice/01.wav"
+        film = copy_example(self.project, "first")
+        audio = film.parent / "voice/01.wav"
+        self.assertFalse(source.samefile(audio))
+        self.assertEqual(source.read_bytes(), audio.read_bytes())
+        self.assertEqual(len(list((film.parent / "voice").glob("*.wav"))), 2)

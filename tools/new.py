@@ -4,7 +4,15 @@ import argparse
 import json
 from copy import deepcopy
 from pathlib import Path
+from shutil import copyfile
 from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+EXAMPLES = sorted(
+    path.name
+    for path in (ROOT / "examples").iterdir()
+    if (path / "film.json").is_file() and path.resolve().parent == path.parent
+)
 
 SILK_TEMPLATE = {
     "cover_line": "一句话抛出反差悬念",
@@ -134,24 +142,72 @@ def write_project(target: Path, data: dict, force=False):
     return film
 
 
+def copy_example(target: Path, name: str):
+    """Copy only the bundled example's inputs. Never merge files into a user's project."""
+    if name not in EXAMPLES:
+        raise ValueError(f"未知样片 {name}")
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(f"{target} 已存在，请为样片选择新目录")
+    example = ROOT / "examples" / name
+    data = json.loads((example / "film.json").read_text(encoding="utf-8-sig"))
+    # The small two-shot tutorial borrows recordings and stills from spring.
+    assets = example.with_name("spring") if name == "first" else example
+    files = {
+        path for path in ("sources.md", "art.py", "art/prompts.md") if (assets / path).is_file()
+    }
+    if name == "spring":
+        # These illustrations are referenced by the renderer's default worlds.
+        files.update(f"art/{stem}.png" for stem in ("tree", "city", "fungi", "cicada"))
+    for key, world in data.get("worlds", {}).items():
+        files.add(world.get("art", f"art/{key}.png"))
+    for i, shot in enumerate(data["shots"], 1):
+        for field in ("audio", "media", "insert"):
+            if field in shot:
+                path = (example / shot[field]).resolve().relative_to(assets.resolve())
+                shot[field] = path.as_posix()
+                files.add(shot[field])
+        files.add(shot.get("audio", f"voice/{i:02}.wav"))
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=target.parent) as temp:
+        staged = Path(temp) / "project"
+        for file in sorted(files):
+            source = (assets / file).resolve()
+            dest = staged / source.relative_to(assets.resolve())
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(source, dest)
+        copyfile(ROOT / "LICENSE", staged / "LICENSE")
+        write_project(staged, data)
+        staged.rename(target)
+    return target / "film.json"
+
+
 def main():
     parser = argparse.ArgumentParser(description="创建 Vibe Short Video 分镜模板和素材目录")
     parser.add_argument("directory", type=Path, help="项目目录，例如 work/moon")
-    parser.add_argument("--title", default="我的新短片", help="短片标题")
+    parser.add_argument("--title", help="短片标题")
+    parser.add_argument("--from-example", choices=EXAMPLES, help="将样片复制到新目录")
     parser.add_argument(
         "--style",
         choices=("silk", "drive"),
-        default="silk",
-        help="silk 为 3D 插画穿梭风，drive 为 CPU 大字卡/实拍卡点风",
+        help="silk 为 3D 插画穿梭风（默认），drive 为 CPU 大字卡/实拍卡点风",
     )
     parser.add_argument("--force", action="store_true", help="仅替换 film.json，保留来源和素材")
     args = parser.parse_args()
     try:
-        film = scaffold(args.directory, args.title, args.style, args.force)
+        if args.from_example:
+            if args.force or args.style or args.title is not None:
+                parser.error("--from-example 请单独使用，复制后再编辑 film.json")
+            film = copy_example(args.directory, args.from_example)
+        else:
+            title = args.title if args.title is not None else "我的新短片"
+            film = scaffold(args.directory, title, args.style or "silk", args.force)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(f"已创建项目：{film}")
-    if args.style == "silk":
+    if args.from_example:
+        print("已包含样片的旁白和画面素材。换录音后请重新核对 key_at。")
+    elif args.style != "drive":
         print(f"下一步：把 9:16 插画放入 {args.directory / 'art'}，配音放入 {args.directory / 'voice'}")
     else:
         print(f"下一步：把配音放入 {args.directory / 'voice'}，或在 film.json 中填写 media / insert")
