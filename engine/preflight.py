@@ -1,6 +1,8 @@
 """Read-only checks. Keep imports at module scope standard-library only."""
 
 import importlib
+import json
+import math
 import re
 import subprocess
 import sys
@@ -13,6 +15,7 @@ class Finding:
     level: str
     field: str
     message: str
+    shot: int = 0
 
 
 def ffmpeg_tools():
@@ -80,3 +83,62 @@ def environment(silk=False):
         if package == "moderngl":
             yield check_gl()
     yield from ffmpeg_tools()
+
+
+def valid_number(value, low=0, high=math.inf):
+    try:
+        n = float(value)
+    except (ValueError, TypeError, OverflowError):
+        return False
+    return not isinstance(value, bool) and math.isfinite(n) and low <= n <= high
+
+
+def shot_fields(row, index, *, custom_art, silk):
+    text, key = row.get("text"), row.get("key", "")
+    if (not isinstance(text, str) or not text.strip()
+            or len(text) > 18 or text.splitlines() != [text]):
+        yield Finding("error", "text", "字幕需为 1 至 18 字的单行文本，含标点和空格", index)
+    if not isinstance(key, str) or (key and (not isinstance(text, str) or key not in text)):
+        yield Finding("error", "key", "重点词需原样出现在 text 中", index)
+    if "insert" in row and not key:
+        yield Finding("error", "insert", "插入素材需要设置 key", index)
+    if row.get("fx") not in (None, "rev", "whoosh", "hit", "click"):
+        yield Finding("error", "fx", "可选 rev、whoosh、hit 或 click", index)
+    for field in ("key_at", "offset", "insert_offset"):
+        if field in row and not valid_number(row[field]):
+            yield Finding("error", field, "需要非负、有限的秒数", index)
+    for field in ("say", "spoken_key", "headline", "media", "insert", "audio"):
+        if field in row and (not isinstance(row[field], str) or not row[field].strip()):
+            yield Finding("error", field, "需要非空字符串", index)
+    if not silk and "media" not in row:
+        scene = row.get("scene", "card")
+        if not isinstance(scene, str) or not scene.strip():
+            yield Finding("error", "scene", "需要非空的场景名", index)
+        elif scene != "card" and not custom_art:
+            yield Finding("error", "scene", f"未知场景 {scene}，请用 card 或提供 art.py", index)
+
+
+def inspect_film(path):
+    try:
+        project = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError) as exc:
+        yield Finding("error", "film", f"无法读取 UTF-8 JSON 文件 {path}（{exc}）")
+        return
+    if not isinstance(project, dict):
+        yield Finding("error", "film", "顶层需要一个 JSON 对象")
+        return
+    if not valid_number(project.get("bpm", 120), 60, 200):
+        yield Finding("error", "bpm", "每分钟拍数需在 60 至 200 之间")
+    style = project.get("style", "drive")
+    if style not in ("drive", "silk"):
+        yield Finding("error", "style", "可选 drive 或 silk")
+    shots = project.get("shots")
+    if not isinstance(shots, list) or not shots:
+        yield Finding("error", "shots", "至少需要一个镜头，格式为数组")
+        return
+    custom_art = (path.parent / "art.py").is_file()
+    for index, row in enumerate(shots, 1):
+        if not isinstance(row, dict):
+            yield Finding("error", "shots", "镜头应为一个 JSON 对象", index)
+            continue
+        yield from shot_fields(row, index, custom_art=custom_art, silk=style == "silk")
