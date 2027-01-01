@@ -1,12 +1,30 @@
-# 潜入马里亚纳海沟 · 海洋学依据与复现
+# 潜入马里亚纳海沟
 
-- **深度对比**：珠穆朗玛峰雪面高程为 **8,848.86 米**；马里亚纳海沟挑战者深渊（Challenger Deep）测深约 **10,909 至 10,984 米**（参考 NOAA Ocean Exploration 与多次深潜科考测深数据），两者相差超过 2,100 米。
-- **海洋光照分层**：透光层（Epipelagic zone）通常在 0–200 米，200 米处可见太阳光已衰减九成以上；1,000 米以下的午夜层（Bathypelagic zone）几乎完全无自然阳光，生物普遍依赖生物荧光（Bioluminescence）。
-- **深海热液喷口**：在约 2,000–4,000 米深的海底扩张中心，「黑烟囱」热液喷口流体温度可达 **350°C–400°C**，因高静水压而保持液态并滋养化能合成生态系统。
-- **深渊水压与生命**：约 10,984 米处静水压约为 **1,086 bar（约 1,072–1,100 个标准大气压）**，相当于每平方厘米承受约 1.1 吨压强（与指甲盖面积承受一辆家用轿车重量的量级相当）。狮子鱼可分布至约 8,000 米深海，挑战者深渊底部亦存在端足类、有孔虫与深渊微生物等生命；片中深渊鱼类为深海视觉意象。
+如果用珠峰的海拔当尺子，海沟底还在尺子下面多远？[这 13 镜](film.json)里，水母、热液喷口和挑战者深渊是三处海洋场景，剪辑把它们串成了一次想象中的下潜。
 
-## 重做这一期
+## 用两把尺子核对开头和结尾
 
-- 本片同样零 Python 改动：在 `film.json` 中通过 `"motes": "cyan"` 和 `"leaves": false` 切换为深海蓝绿荧光浮游微粒。
-- 旁白使用本机 Kokoro v1.1 zh（`--sid 3 --speed 1.15`），关键词由 SenseVoice INT8 自动对齐。
-- 运行 `python snapcut.py examples/abyss/film.json --kit` 与 `python tools/check.py build/abyss --bpm 90` 即可复现。
+- **第 1、2、9 镜 · 深度。** [NOAA 给出的挑战者深渊水深](https://oceanservice.noaa.gov/facts/oceandepth.html)约为 10,935 米。减去[珠峰海拔 8,848.86 米](https://zrzyj.bozhou.gov.cn/News/show/689278.html)，相差约 2,086 米。比较的是相对海平面的两个长度。珠峰从山脚到山顶的高度取决于山脚位置。
+- **第 10、11 镜 · 压力。** 按 [NOAA 的估算](https://oceanservice.noaa.gov/facts/pressure.html)，水深每增加 10.06 米，压力约增加一个标准大气压。10,935 ÷ 10.06 ≈ 1,087，口播取约 1,100。取一平方厘米的单面，作用力约为 1,100 × 101,325 × 0.0001 ≈ 11,100 牛，和约 1.1 吨物体在地面的重量相当。水压来自各个方向，物体两侧的压力差才决定净受力。
+
+为什么只报到「约 1.1 万米」？[Gardner 等人的多波束测深](https://scholars.unh.edu/ccom/1142/)曾得到 10,984 ± 25 米。[后来的潜器测线研究](https://repository.library.noaa.gov/view/noaa/33477/noaa_33477_DS1.pdf)给出 10,935 ± 6 米，两处均为 95% 置信区间。测量方法和位置有差别，两套结果都支持开头的「还差两千多米」。
+
+## 追踪光、黑烟和生命
+
+| 镜头 | 画面背后的机制 | 依据 |
+| --- | --- | --- |
+| 3–4 | 200 米以下通常只剩极少的阳光，到约 1,000 米以下进入无光层。具体深度随水体改变。 | [NOAA 海洋光照分层](https://oceanservice.noaa.gov/facts/light_travel.html) |
+| 5–6 | 有些冠水母能闪蓝光。生物发光的能量来自化学反应，荧光则需要外来的光激发。 | [MBARI 冠水母观察](https://www.mbari.org/animal/deep-sea-crown-jelly/) · [NOAA 三种发光机制](https://oceanexplorer.noaa.gov/ocean-fact/living-light/) |
+| 7–8 | 高温热液和冷海水混合后析出金属硫化物，成群的小颗粒让水看起来像在冒黑烟。 | [NOAA 太平洋海洋环境实验室](https://www.pmel.noaa.gov/eoi/nemo/explorer/concepts/hydrothermal.html) |
+| 12–13 | 研究人员在挑战者深渊约 10,900 米处采集到端足类动物 *Hirondellea gigas*。论文图 1 可以看到实物。 | [JAMSTEC 考察记录](https://www.jamstec.go.jp/e/about/press_release/archive/2012/20120816.pdf) · [Kobayashi 等，2012](https://doi.org/10.1371/journal.pone.0042727) |
+
+[插画](art/prompts.md)用光色区分场景。水母旁的乌贼剪影、深渊里的鱼形和潜器灯光是艺术想象。这里关于发光的说法只指部分水母，万米深处的采样记录指端足类。片中圆环的光点用来显示进度。
+
+## 复现
+
+在仓库根目录运行，示例已附分句录音。重配时使用 [Kokoro 普通话音色](../../docs/voice.md) `--sid 3 --speed 1.18`，用 SenseVoice INT8 对齐关键词。
+
+```sh
+python snapcut.py examples/abyss/film.json --kit
+python tools/check.py build/abyss --bpm 90
+```
