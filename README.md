@@ -16,7 +16,7 @@
 
 ## 先剪出第一条
 
-准备 Python 3.10+、带 libx264 的 FFmpeg、ffprobe 和中文字体。建议在虚拟环境里运行。
+准备 Python 3.10+、带 libx264 的 FFmpeg 5.1+、ffprobe 和中文字体。建议在虚拟环境里运行。
 
 ```sh
 git clone https://github.com/Aminark/vibe-short-video.git
@@ -35,8 +35,8 @@ python tools/check.py build/first
 | 题目 | 可以学到什么 | 工程与依据 |
 | --- | --- | --- |
 | [八千岁为春](https://aminark.github.io/vibe-short-video/#spring) | 如何用一百盏灯把古文里的八千年变成可见的比例 | [分镜](examples/spring/film.json) · [原典](examples/spring/sources.md) |
-| [潜入马里亚纳海沟](docs/abyss-frames.jpg) | 蓝绿粒子、分层下潜与深度对比 | [分镜](examples/abyss/film.json) · [依据](examples/abyss/sources.md) |
-| [一粒光子的十万年](docs/photon-frames.jpg) | 用连续运镜串起太阳内部的能量输运和窗前的晨光 | [分镜](examples/photon/film.json) · [依据](examples/photon/sources.md) |
+| [潜入马里亚纳海沟](https://aminark.github.io/vibe-short-video/#abyss) | 蓝绿粒子、分层下潜与深度对比 | [分镜](examples/abyss/film.json) · [依据](examples/abyss/sources.md) |
+| [一粒光子的十万年](https://aminark.github.io/vibe-short-video/#photon) | 用连续运镜串起太阳内部的能量输运和窗前的晨光 | [分镜](examples/photon/film.json) · [依据](examples/photon/sources.md) |
 
 ```sh
 python snapcut.py examples/first/film.json --sheet

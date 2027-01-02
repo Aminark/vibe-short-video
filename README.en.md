@@ -10,7 +10,7 @@ The last two frames are consecutive. When the narrator says “one percent”, t
 
 ## Render a short clip on CPU
 
-Install Python 3.10+, FFmpeg with libx264, ffprobe and a Chinese font. The examples include narration. You can render them without TTS models, a browser or an API key.
+Install Python 3.10+, FFmpeg 5.1+ with libx264, ffprobe and a Chinese font. The examples include narration. You can render them without TTS models, a browser or an API key.
 
 ```sh
 git clone https://github.com/Aminark/vibe-short-video.git
@@ -27,8 +27,8 @@ Open `build/first/film.mp4`. Missing glyphs? Run `python tools/font.py` to fetch
 | Film | Learn from the project |
 | --- | --- |
 | [8,000-Year Spring](https://aminark.github.io/vibe-short-video/#spring) | [Count a hundred lifetimes](examples/spring/film.json) in a moving illustration |
-| [Mariana Trench](docs/abyss-frames.jpg) | [Set up an underwater descent](examples/abyss/film.json) |
-| [A photon's journey](docs/photon-frames.jpg) | [Connect solar energy transport to a morning window](examples/photon/film.json) |
+| [Mariana Trench](https://aminark.github.io/vibe-short-video/#abyss) | [Set up an underwater descent](examples/abyss/film.json) |
+| [A photon's journey](https://aminark.github.io/vibe-short-video/#photon) | [Connect solar energy transport to a morning window](examples/photon/film.json) |
 
 ```sh
 python snapcut.py examples/first/film.json --sheet
